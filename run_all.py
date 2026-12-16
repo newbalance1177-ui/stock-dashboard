@@ -11,11 +11,13 @@ import sys
 from config import BASE_DIR
 
 # (スクリプト名, 失敗したら全体を止めるか)
-# collect_x.py はX API側のプラン制限で失敗することがあるため、失敗しても後続を続行する
+# collect_x.py はX API側のプラン制限で、analyze.py はClaude APIの
+# クレジット切れ/障害で失敗することがあるため、失敗しても後続を続行する
+# (分析コメントはDB内の前回分がそのまま表示される)
 STEPS = [
     ("collect_x.py", False),
     ("collect_market.py", True),
-    ("analyze.py", True),
+    ("analyze.py", False),
     ("build_dashboard.py", True),
     ("deploy.py", True),
 ]
