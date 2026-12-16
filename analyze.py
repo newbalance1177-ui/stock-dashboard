@@ -67,11 +67,16 @@ def main() -> None:
     try:
         comment = generate_analysis()
     except Exception as exc:  # noqa: BLE001
+        # Claude APIのクレジット切れ/障害で分析が生成できなくても、
+        # 市場データとダッシュボード更新は止めない。DBには何も書かないため、
+        # ダッシュボードには前回の分析コメントがそのまま表示される
+        # (前回分がなければ分析なしとして表示される)。
         print(
-            f"[analyze] failed to generate analysis: {type(exc).__name__}: {exc}",
+            f"::warning::[analyze] failed to generate analysis, "
+            f"keeping previous comment: {type(exc).__name__}: {exc}",
             file=sys.stderr,
         )
-        sys.exit(1)
+        return
 
     today = date.today().isoformat()
     db.insert_analysis(analysis_date=today, comment=comment, model=ANTHROPIC_MODEL)
